@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Strand: hair type and care guide</title>
+<meta name="claude:search" content="Strand is a mobile-style hair care app. People pick their curl pattern (1A to 4C), porosity and main goal, or take a short guided quiz to work them out, get a list of hero ingredients to look for and ingredients to avoid, then paste a product label to get a compatibility score. Soft pastel purple, blue and pink look, like a wellness or beauty app.">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script>
+tailwind.config={theme:{extend:{colors:{bg:'var(--bg)',card:'var(--card)',pri:'var(--pri)',pink:'var(--pink)',sky:'var(--sky)',ink:'var(--ink)',soft:'var(--soft)',line:'var(--line)',onp:'var(--onp)'},fontFamily:{head:['Fraunces','Georgia','serif'],body:['Nunito','system-ui','sans-serif']}}}}
+</script>
+<style>
+:root{--bg:#f4effc;--card:#fffcff;--pri:#c3b1f2;--pink:#f8bfd8;--sky:#bcdcf7;--ink:#3f3560;--soft:#7d739c;--line:#e3d9f5;--onp:#3f3560;
+--gb:#c5ecd3;--gt:#1f5035;--wb:#fde9b0;--wt:#6b4a05;--bb:#f9c0c0;--bt:#7a1f1f;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#231d33;--card:#2f2744;--pri:#b9a6f0;--pink:#7a4766;--sky:#3e5a7d;--ink:#f1ebff;--soft:#b9aedb;--line:#433a5e;--onp:#231d33;--gb:#2f5a43;--gt:#d6f5e1;--wb:#6b5420;--wt:#fbe9b7;--bb:#7a3b3b;--bt:#fbd5d5}}
+:root[data-theme="dark"]{--bg:#231d33;--card:#2f2744;--pri:#b9a6f0;--pink:#7a4766;--sky:#3e5a7d;--ink:#f1ebff;--soft:#b9aedb;--line:#433a5e;--onp:#231d33;--gb:#2f5a43;--gt:#d6f5e1;--wb:#6b5420;--wt:#fbe9b7;--bb:#7a3b3b;--bt:#fbd5d5}
+html,body{margin:0;background:var(--bg)}
+button{font:inherit;cursor:pointer}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+.v-g{background:var(--gb);color:var(--gt)}.v-w{background:var(--wb);color:var(--wt)}.v-b{background:var(--bb);color:var(--bt)}.v-n{background:var(--line);color:var(--soft)}
+.bar-g{border-left:6px solid var(--gb)}.bar-w{border-left:6px solid var(--wb)}.bar-b{border-left:6px solid var(--bb)}
+.ring{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;flex:none}
+.ring>div{width:74px;height:74px;border-radius:50%;background:var(--card);display:grid;place-items:center}
+</style>
+</head>
+<body class="bg-bg text-ink font-body">
+<div class="mx-auto max-w-[430px] min-h-screen px-4 pt-5 pb-28">
+  <header class="flex items-center gap-3 mb-4">
+    <div class="w-11 h-11 rounded-2xl bg-pink grid place-items-center text-2xl" aria-hidden="true">⭐</div>
+    <div><h1 class="font-head text-2xl font-bold leading-none">Strand</h1><p class="text-sm text-soft">Know your hair, read your labels</p></div>
+  </header>
+  <main id="app"></main>
+</div>
+<nav id="nav" class="fixed bottom-0 left-0 right-0 mx-auto max-w-[430px] bg-card border-t-2 border-line grid grid-cols-3 gap-1 px-3 pt-2" style="padding-bottom:calc(env(safe-area-inset-bottom,0px) + 8px)" aria-label="Sections"></nav>
+<script>
+const PATS=[['Straight',['1A','1B','1C']],['Wavy',['2A','2B','2C']],['Curly',['3A','3B','3C']],['Coily',['4A','4B','4C']]];
+const POR=[['Low','Water beads up'],['Medium','Just right'],['High','Soaks in, escapes fast']];
+const GOALS=['Moisture','Strength','Frizz control','Definition','Volume','Scalp health','Growth','Shine'];
+const PTIP={1:'Straight hair gets oily quickly and is easy to weigh down.',2:'Wavy hair frizzes easily and loses shape under heavy products.',3:'Curls need steady moisture and something to hold the clumps.',4:'Coils are fragile and dry out fast, so moisture and gentle handling matter most.'};
+const RTIP={Low:'Low porosity: moisture struggles to get in. Go lightweight and use gentle warmth when conditioning.',Medium:'Medium porosity: balanced. Keep your routine steady and adjust as hair changes.',High:'High porosity: moisture gets in easily but escapes. Seal it in with creams and oils.'};
+// [regex, name, why it helps, why to avoid, verdict(profile), goals it serves]
+const E=[
+[/polyquaternium/i,'Polyquaterniums','Film-formers that add curl definition and light hold.','',p=>p.g>=2?'g':'',['Definition','Frizz control']],
+[/glycerin|propanediol|aloe|honey|sodium pca|hyaluronic|sorbitol/i,'Humectants (glycerin, aloe, hyaluronic acid)','Pull water into the strand so hair feels softer and bouncier.','',()=>'g',['Moisture','Definition']],
+[/panthenol/i,'Panthenol (vitamin B5)','Helps hair hold onto moisture and feel smoother.','',()=>'g',['Moisture','Shine']],
+[/hydrolyzed|keratin|silk|amino acid|oat protein/i,'Proteins and amino acids','Patch weak spots on the strand to cut breakage.','Can feel stiff and brittle on low porosity hair.',p=>p.por=='Low'?'w':'g',['Strength','Volume']],
+[/bis-aminopropyl|maleic acid|bond/i,'Bond builders','Help repair damage from bleach, heat and chemical treatments.','',p=>p.goal=='Strength'?'g':'',['Strength']],
+[/cetyl alcohol|cetearyl|stearyl alcohol|behenyl alcohol/i,'Fatty alcohols (cetearyl, cetyl)','Not drying. They soften hair and help conditioner glide through tangles.','',()=>'g',['Frizz control','Moisture']],
+[/behentrimonium|cetrimonium|stearamidopropyl/i,'Conditioning agents (behentrimonium)','Cling to damaged areas for slip and detangling.','',()=>'g',['Frizz control','Strength']],
+[/jojoba|argan|squalane|grapeseed|sweet almond|sunflower seed|marula/i,'Light oils (jojoba, argan, squalane)','Seal in moisture and add shine without much weight.','',()=>'g',['Shine','Frizz control','Moisture']],
+[/shea|cocoa butter|mango butter|castor|cocos nucifera|coconut oil/i,'Rich butters and heavy oils (shea, castor)','Seal in moisture on thick, coily or high porosity hair.','Can sit on the hair, weigh it down and build up.',p=>(p.por=='High'||p.g==4)&&p.por!='Low'?'g':(p.por=='Low'||p.g==1||p.goal=='Volume')?'w':'',['Moisture']],
+[/pvp|vp\/va|carbomer|xanthan|flaxseed|acrylates/i,'Styling film-formers (flaxseed, PVP)','Hold curl clumps together for longer-lasting definition.','',p=>p.g>=2&&p.goal=='Definition'?'g':'',['Definition']],
+[/cocamidopropyl|glucoside|isethionate|sodium cocoyl/i,'Gentle cleansers (coco-glucoside, betaine)','Clean the scalp without stripping the hair.','',()=>'g',['Scalp health','Moisture']],
+[/salicylic|zinc pyrithione|piroctone|niacinamide|tea tree|ketoconazole/i,'Scalp actives (salicylic acid, zinc pyrithione)','Loosen flakes and buildup and calm the scalp.','',p=>p.goal=='Scalp health'?'g':'',['Scalp health']],
+[/caffeine|peptide|rosemary|biotin/i,'Caffeine, peptides, rosemary','Support the scalp. Evidence is modest, so keep expectations realistic.','',p=>p.goal=='Growth'?'g':'',['Growth']],
+[/citric acid|lactic acid|vinegar|acetic/i,'Mild acids (citric, lactic)','Lower pH so the cuticle lies flat for shine and less frizz.','',p=>p.goal=='Shine'||p.goal=='Frizz control'?'g':'',['Shine','Frizz control']],
+[/sodium lauryl sulfate|sodium laureth sulfate|ammonium lauryl|ammonium laureth|olefin sulfonate/i,'Harsh sulfates (SLS, SLES)','','Strong cleansers that strip natural oils. Best used sparingly.',p=>p.g>=3||p.por=='High'||p.goal=='Moisture'?'b':'w',[]],
+[/alcohol denat|sd alcohol|isopropyl alcohol|ethanol/i,'Drying alcohols (alcohol denat., isopropyl)','','Evaporate fast and pull moisture out of the strand.',()=>'b',[]],
+[/petrolatum|mineral oil|paraffin/i,'Mineral oil and petrolatum','','Sit on top of the hair, block moisture and are hard to wash out.',p=>p.por=='Low'||p.g<=2||p.goal=='Volume'?'b':'w',[]],
+[/dimethicone|cyclopentasiloxane|cyclohexasiloxane|dimethiconol/i,'Silicones (dimethicone)','Coat the cuticle for slip and frizz-free shine.','Can build up and block moisture unless you clarify regularly.',p=>(p.goal=='Frizz control'||p.goal=='Shine')&&p.por!='Low'?'g':(p.por=='Low'||p.g>=3)?'w':'',['Frizz control','Shine']],
+[/fragrance|parfum|limonene|linalool|essential oil/i,'Fragrance','','A common scalp irritant.',p=>p.goal=='Scalp health'?'w':'',[]]
+];
+let S={pat:'',por:'',goal:'',tab:'profile'},T='',A=null,F=null;
+try{const s=JSON.parse(localStorage.getItem('strand-v2'));if(s)S=Object.assign(S,s)}catch(e){}
+const save=()=>{try{localStorage.setItem('strand-v2',JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const done=()=>S.pat&&S.por&&S.goal;
+const prof=()=>({g:+S.pat[0],por:S.por,goal:S.goal});
+const SAMPLE='Water (Aqua), Cetearyl Alcohol, Behentrimonium Chloride, Glycerin, Dimethicone, Butyrospermum Parkii (Shea) Butter, Hydrolyzed Keratin, Panthenol, Fragrance (Parfum), Alcohol Denat., Cocos Nucifera (Coconut) Oil, Citric Acid, Phenoxyethanol';
+
+const pill=(a,v,l,sel,x='')=>`<button data-a="${a}" data-v="${v}" aria-pressed="${sel}" class="rounded-2xl border-2 px-3 py-2 text-left font-bold ${sel?'bg-pri text-onp border-pri':'bg-card border-line'} ${x}">${l}</button>`;
+const sec=t=>`<h2 class="font-head text-lg font-semibold mt-5 mb-2">${t}</h2>`;
+
+const F1=[['Straight','No bend at all','1'],['Wavy','Gentle S-shapes','2'],['Curly','Loops and spirals','3'],['Coily','Tight coils or zigzags','4']];
+const SUB={1:[['Fine, soft and flat at the roots','1A'],['Medium body with a little volume','1B'],['Thick and coarse','1C']],2:[['Loose, barely-there waves','2A'],['Defined S-shaped waves with some frizz','2B'],['Deep S-waves, thick and frizz-prone','2C']],3:[['Big loose loops, about sidewalk chalk size','3A'],['Springy ringlets, about marker size','3B'],['Tight corkscrews, about pencil size','3C']],4:[['Defined, springy coils','4A'],['Sharp zigzag bends, less defined','4B'],['Very tight zigzags with little visible definition','4C']]};
+const WQ=[
+['Does a clean, dry strand float in a glass of water?','Drop one in for 2 to 4 minutes. Skip this if you can’t test right now.',[['Floats on top','','L'],['Floats in the middle, then sinks slowly','','M'],['Sinks quickly','','H'],['I can’t test it','Skip this one','']]],
+['How does your hair act in the shower?','',[['Water beads up and it takes a while to soak in','','L'],['It gets wet at a normal pace','','M'],['It soaks up water right away','','H']]],
+['How fast does it air dry?','',[['Very slowly','','L'],['About average','','M'],['Quickly, and it feels dry soon after','','H']]],
+['How do products feel on your hair?','',[['They sit on top or feel greasy','','L'],['They absorb well and last a few days','','M'],['They absorb fast, but hair turns dry or frizzy again quickly','','H']]]
+];
+function fsteps(){return [{q:'What’s your natural shape?',h:'Wash with a gentle shampoo, skip products, and let it air dry. Then look at it.',o:F1},{q:'Which sounds most like your hair?',h:'',o:(SUB[F.a[0]]||[]).map(([l,v])=>[l,'',v])},...WQ.map(([q,h,o])=>({q,h,o}))]}
+function fresult(){const c={L:0,M:0,H:0};F.a.slice(2).forEach(v=>{if(v in c)c[v]++});const por=c.L>c.M&&c.L>c.H?'Low':c.H>c.M&&c.H>c.L?'High':'Medium';return {pat:F.a[1],por}}
+function finderTab(){
+  const st=fsteps();
+  const dots=`<div class="flex gap-1.5 mb-4" aria-label="Step ${Math.min(F.i+1,st.length)} of ${st.length}">${st.map((_,j)=>`<i class="flex-1 h-2 rounded-full ${j<=F.i?'bg-pri':'bg-line'}"></i>`).join('')}</div>`;
+  if(F.i>=st.length){
+    const r=fresult();
+    return `<section class="rounded-3xl bg-card border-2 border-line p-5">${dots}<h2 class="font-head text-2xl font-bold">Your best guess</h2>
+    <div class="flex flex-wrap gap-2 mt-3"><span class="rounded-full bg-pri text-onp px-3 py-1 font-bold">${r.pat}</span><span class="rounded-full bg-sky text-ink px-3 py-1 font-bold">${r.por} porosity</span></div>
+    <p class="mt-3">${PTIP[+r.pat[0]]}</p><p class="mt-2 text-soft">${RTIP[r.por]}</p>
+    <p class="mt-3 text-sm text-soft">This is an estimate. Hair can be a mix of patterns, and heat, bleach or chemical treatments can raise porosity. Retest after a wash or two if it doesn’t feel right.</p>
+    <button data-a="fuse" class="mt-5 w-full rounded-2xl bg-pri text-onp font-extrabold py-3">Use this result</button>
+    <div class="grid grid-cols-2 gap-2 mt-2"><button data-a="fback" class="rounded-2xl border-2 border-line font-bold py-2">Back</button><button data-a="find" class="rounded-2xl border-2 border-line font-bold py-2">Start over</button></div></section>`;
+  }
+  const s=st[F.i];
+  return `<section class="rounded-3xl bg-card border-2 border-line p-5">${dots}<h2 class="font-head text-2xl font-bold">${s.q}</h2>${s.h?`<p class="text-soft mt-1">${s.h}</p>`:''}
+  <div class="grid gap-2 mt-4">${s.o.map(o=>pill('fopt',o[2],o[0]+(o[1]?`<span class="block text-sm font-semibold text-soft">${o[1]}</span>`:''),false)).join('')}</div>
+  <div class="grid grid-cols-2 gap-2 mt-4"><button data-a="fback" class="rounded-2xl border-2 border-line font-bold py-2">${F.i?'Back':'Cancel'}</button><button data-a="fexit" class="rounded-2xl text-soft font-bold py-2">I’ll pick myself</button></div></section>`;
+}
+function profileTab(){
+  return `<section class="rounded-3xl bg-card border-2 border-line p-5">
+  <h2 class="font-head text-2xl font-bold">Find your hair type</h2>
+  <p class="text-soft mt-1">Choose your pattern, porosity and main goal. Not sure on porosity? Drop a clean strand in water: floating means low, sinking fast means high.</p>
+  <button data-a="demo" class="mt-4 w-full rounded-2xl bg-pink text-ink font-extrabold py-3">✨ Demo Profile</button>
+  <button data-a="find" class="mt-2 w-full rounded-2xl bg-sky text-ink font-extrabold py-3">🔎 Not sure? Help me find my hair type</button>
+  ${sec('Curl pattern')}
+  ${PATS.map(([n,l])=>`<p class="text-sm text-soft font-bold mt-2 mb-1">${n}</p><div class="grid grid-cols-3 gap-2">${l.map(x=>pill('pat',x,x,S.pat==x,'text-center')).join('')}</div>`).join('')}
+  ${sec('Porosity')}
+  <div class="grid gap-2">${POR.map(([n,d])=>pill('por',n,`${n}<span class="block text-sm font-semibold ${S.por==n?'':'text-soft'}">${d}</span>`,S.por==n)).join('')}</div>
+  ${sec('Main goal')}
+  <div class="grid grid-cols-2 gap-2">${GOALS.map(g=>pill('goal',g,g,S.goal==g)).join('')}</div>
+  <button data-a="tab" data-v="rx" ${done()?'':'disabled'} class="mt-6 w-full rounded-2xl bg-pri text-onp font-extrabold py-3 disabled:opacity-40">See my ingredients</button>
+  <button data-a="reset" class="mt-3 w-full text-soft text-sm font-bold">Clear my profile</button></section>`;
+}
+function rxTab(){
+  if(!done())return `<section class="rounded-3xl bg-card border-2 border-line p-6 text-center"><p class="text-4xl">🧴</p><h2 class="font-head text-xl font-bold mt-2">Build your profile first</h2><p class="text-soft mt-1">Pick your pattern, porosity and goal to get your ingredient list.</p><button data-a="tab" data-v="profile" class="mt-4 rounded-2xl bg-pri text-onp font-extrabold px-6 py-3">Go to profile</button></section>`;
+  const p=prof(),hero=E.filter(e=>e[4](p)=='g'&&e[2]).sort((a,b)=>b[5].includes(p.goal)-a[5].includes(p.goal)).slice(0,6);
+  const avoid=E.filter(e=>'bw'.includes(e[4](p)||'x')&&e[3]).sort((a,b)=>(b[4](p)=='b')-(a[4](p)=='b')).slice(0,6);
+  return `<section class="rounded-3xl bg-card border-2 border-line p-5">
+  <div class="flex flex-wrap gap-2"><span class="rounded-full bg-pri text-onp px-3 py-1 font-bold">${S.pat}</span><span class="rounded-full bg-sky text-ink px-3 py-1 font-bold">${S.por} porosity</span><span class="rounded-full bg-pink text-ink px-3 py-1 font-bold">${S.goal}</span></div>
+  <p class="mt-3">${PTIP[p.g]}</p><p class="mt-2 text-soft">${RTIP[p.por]}</p></section>
+  ${sec('Hero ingredients to look for')}
+  <div class="grid gap-3">${hero.map(e=>`<div class="bar-g rounded-2xl bg-card border-2 border-line p-4"><b>${e[1]}</b><p class="text-soft text-sm mt-1">${e[2]}</p></div>`).join('')}</div>
+  ${sec('Ingredients to avoid')}
+  <div class="grid gap-3">${avoid.map(e=>{const b=e[4](p)=='b';return `<div class="${b?'bar-b':'bar-w'} rounded-2xl bg-card border-2 border-line p-4"><div class="flex items-center justify-between gap-2"><b>${e[1]}</b><span class="${b?'v-b':'v-w'} rounded-full px-2 text-xs font-extrabold">${b?'Avoid':'Use caution'}</span></div><p class="text-soft text-sm mt-1">${e[3]}</p></div>`}).join('')}</div>
+  <p class="text-xs text-soft mt-4">General guidance, not medical advice. Patch-test new products.</p>`;
+}
+function analyze(){
+  const p=prof(),seen=new Map();
+  const toks=T.replace(/^\s*ingredients?\s*:?/i,'').split(/[,\n;•·]+/).map(s=>s.replace(/\s+/g,' ').trim()).filter(s=>s&&s.length<90);
+  const items=toks.map(t=>{const e=E.find(x=>x[0].test(t));const v=e?e[4](p):'';if(e&&v)seen.set(e[1],[e,v]);return {t,v:v||'n'}});
+  const c=k=>items.filter(i=>i.v==k).length;
+  const score=Math.max(0,Math.min(100,65+Math.min(c('g'),5)*7-c('b')*15-c('w')*6));
+  A={items,score,notes:[...seen.values()]};
+}
+function checkerTab(){
+  if(!done())return `<section class="rounded-3xl bg-card border-2 border-line p-6 text-center"><p class="text-4xl">🔍</p><h2 class="font-head text-xl font-bold mt-2">Profile needed</h2><p class="text-soft mt-1">The checker scores labels against your hair, so set your profile first.</p><button data-a="tab" data-v="profile" class="mt-4 rounded-2xl bg-pri text-onp font-extrabold px-6 py-3">Go to profile</button></section>`;
+  let r='';
+  if(A){
+    if(!A.items.length)r='<p class="mt-4 text-soft">Paste an ingredient list first.</p>';
+    else{
+      const s=A.score,col=s>=70?'var(--gb)':s>=45?'var(--wb)':'var(--bb)',lab=s>=80?'Great match':s>=65?'Good match':s>=45?'Mixed bag':'Not a match';
+      const cls={g:'v-g',w:'v-w',b:'v-b',n:'v-n'};
+      r=`<div class="mt-5 flex items-center gap-4"><div class="ring" style="background:conic-gradient(${col} ${s*3.6}deg,var(--line) 0)"><div><span class="font-head text-2xl font-bold">${s}</span></div></div><div><p class="font-head text-xl font-bold">${lab}</p><p class="text-sm text-soft">For ${S.pat}, ${S.por.toLowerCase()} porosity, ${S.goal.toLowerCase()} goal</p></div></div>
+      <div class="flex flex-wrap gap-2 mt-4">${A.items.map(i=>`<span class="${cls[i.v]} rounded-full px-3 py-1 text-sm font-bold">${esc(i.t)}</span>`).join('')}</div>
+      <p class="text-xs text-soft mt-2">Green helps, amber needs care, red conflicts, gray is neutral or unrecognized.</p>
+      <div class="grid gap-2 mt-4">${A.notes.map(([e,v])=>`<div class="bar-${v} rounded-2xl bg-bg p-3"><b>${e[1]}</b><p class="text-sm text-soft">${v=='g'?e[2]:e[3]}</p></div>`).join('')}</div>`;
+    }
+  }
+  return `<section class="rounded-3xl bg-card border-2 border-line p-5"><h2 class="font-head text-2xl font-bold">Product label checker</h2>
+  <p class="text-soft mt-1">Paste the ingredient list from Sephora, Ulta or Amazon.</p>
+  <textarea id="ing" rows="6" class="mt-3 w-full rounded-2xl border-2 border-line bg-bg p-3" placeholder="Water, Glycerin, Cetearyl Alcohol…">${esc(T)}</textarea>
+  <div class="grid grid-cols-2 gap-2 mt-3"><button data-a="sample" class="rounded-2xl bg-sky text-ink font-extrabold py-3">Paste Sample Product Label</button><button data-a="analyze" class="rounded-2xl bg-pri text-onp font-extrabold py-3">Analyze Product</button></div>${r}</section>`;
+}
+function render(){
+  $('app').innerHTML=S.tab=='profile'?(F?finderTab():profileTab()):S.tab=='rx'?rxTab():checkerTab();
+  $('nav').innerHTML=[['profile','⭐','Profile'],['rx','🧴','Ingredients'],['chk','🔍','Checker']].map(([k,i,l])=>`<button data-a="tab" data-v="${k}" aria-current="${S.tab==k}" class="rounded-2xl py-2 font-bold text-sm ${S.tab==k?'bg-pri text-onp':'text-soft'}"><span class="block text-lg" aria-hidden="true">${i}</span>${l}</button>`).join('');
+  const t=$('ing');if(t)t.oninput=()=>{T=t.value;A=null};
+  save();
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v;
+  if(a=='pat'||a=='por'||a=='goal'){S[a]=v;A=null}
+  else if(a=='tab'){if(!done()&&v=='rx'){return}S.tab=v;window.scrollTo(0,0)}
+  else if(a=='demo'){S.pat='3B';S.por='High';S.goal='Moisture';S.tab='rx';A=null;window.scrollTo(0,0)}
+  else if(a=='sample'){if(!done()){S.pat='3B';S.por='High';S.goal='Moisture'}T=SAMPLE;A=null;S.tab='chk'}
+  else if(a=='analyze'){const t=$('ing');if(t)T=t.value;analyze()}
+  else if(a=='find'){F={i:0,a:[]};S.tab='profile';window.scrollTo(0,0)}
+  else if(a=='fopt'){F.a[F.i]=v;F.i++;window.scrollTo(0,0)}
+  else if(a=='fback'){if(F.i>0){F.i--;F.a.length=F.i}else F=null}
+  else if(a=='fuse'){const r=fresult();S.pat=r.pat;S.por=r.por;F=null;A=null;window.scrollTo(0,0)}
+  else if(a=='fexit'){F=null}
+  else if(a=='reset'){S={pat:'',por:'',goal:'',tab:'profile'};A=null}
+  render();
+});
+render();
+</script>
+</body>
+</html>
